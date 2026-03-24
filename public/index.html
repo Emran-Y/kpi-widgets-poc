@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+  <body>
+    <script>
+      window.addEventListener("message", (event) => {
+        console.log("SANDBOX RECEIVED:", event.data);
+      
+        const { type, code, input, widgetId } = event.data;
+      
+        if (type !== "run") return;
+      
+        try {
+          const fn = new Function("input", code + "\nreturn run(input);");
+          const result = fn(input);
+      
+          console.log("SANDBOX RESULT:", result);
+      
+          parent.postMessage(
+            { type: "result", widgetId, value: result },
+            event.origin
+          );
+        } catch (err) {
+          console.log("SANDBOX ERROR:", err);
+      
+          parent.postMessage(
+            { type: "result", widgetId, value: { error: err.message } },
+            event.origin
+          );
+        }
+      });
+    </script>
+  </body>
+</html>
